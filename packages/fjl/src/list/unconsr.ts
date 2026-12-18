@@ -7,3 +7,7 @@ export const unconsr = <TS extends string | any[]>(xs: TS): [TS, TS[number]] | u
   !xs?.length ? undefined :
     [xs.slice(0, xs.length - 1) as TS, xs.at(-1)];
 
+/**
+ * Alias of `unconsr`, under its Haskell name.
+ */
+export const unsnoc = unconsr;

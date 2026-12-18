@@ -20,12 +20,12 @@ in `base-4.22.0.0`.
 
 ## Rule for comparing
 Match Haskell's **behaviour** where it makes sense, meaning results, result order
-and empty input. Don't adopt its **parameter order**. Argument and callback order
-follow JavaScript's native methods and conventions `fjl` already uses, so `foldr`
-stays `op(acc, x, i, xs)`, like `[].reduceRight`.
+and empty input, and its **parameter order**, for both the method and its callback.
+`foldr` calls `op(x, acc, i, xs)`, where native `[].reduceRight` calls
+`op(acc, x, i, xs)`. Extra native-style arguments, such as the index and list, go last.
 
-An argument-order difference is therefore a deliberate difference, not a bug. A
-method that's out of line with its `fjl` siblings is still worth raising.
+This replaces the original rule, which kept native parameter order. See
+[decision 7](#decisions).
 
 ## Findings outside the audit
 - **`defaultValueObscurer` was broken:** `fjl-validator`'s
@@ -60,7 +60,7 @@ method that's out of line with its `fjl` siblings is still worth raising.
 | `replicate` | `replicate(-1, x)` threw `RangeError` | `[]` |
 | `concat` | `concat([])` gave `undefined` | `[]` |
 | `intercalate` | `intercalate(',', [])` gave `[]` | `''`, an empty list of the same type as the separator |
-| `scanr`, `scanr1` | `fn(x, acc, i, xs)` | `fn(acc, x, i, xs)`, like `foldr` |
+| `foldr`, `foldr1`, `reduceRight`, `reduceUntilRight` | `op(acc, x, i, xs)` | `op(x, acc, i, xs)`, like `scanr` and `scanr1`, which already matched |
 | `elem`, `notElem`, `elemIndex`, `includes`, `indexOf`, `lastIndexOf` | `(xs, x)` | `(x, xs)`, like `elemIndices` |
 | `lines` | `lines('one\n')` gave `['one', '']`, `lines('')` gave `['']`, and `\r\n` split twice | `['one']`, `[]`, and `\r\n` is one break |
 | `words` | Split on each space or tab | Splits on runs of any whitespace, and ignores it at the ends |
@@ -83,8 +83,8 @@ method that's out of line with its `fjl` siblings is still worth raising.
 | `head`, `last` | `head`, `last` | Different | `undefined` on an empty list, where Haskell raises |
 | `tail`, `init` | `tail`, `init` | Different | Empty list on an empty list, where Haskell raises |
 | `uncons` | `uncons` | Match | |
-| `unconsr` | `unsnoc` | Match | Different name |
-| `isEmpty` | `null` | Match | Different name. Also true for a generator, which Haskell has no equivalent of |
+| `unconsr`, `unsnoc` | `unsnoc` | Match | |
+| `isEmpty` | `null` | Match | Different name, because `null` is reserved. Also true for a generator, which Haskell has no equivalent of |
 | `length` | `length` | Match | `undefined` for nullish input |
 
 ### Transformations
@@ -103,8 +103,8 @@ method that's out of line with its `fjl` siblings is still worth raising.
 | --- | --- | --- | --- |
 | `foldl`, `reduce` | `foldl` | Match | |
 | `foldl1` | `foldl1` | Different | `undefined` on an empty list, where Haskell raises |
-| `foldr`, `reduceRight` | `foldr` | Different | `op(acc, x, i, xs)`, like native `reduceRight`. Same traversal, flipped callback |
-| `foldr1` | `foldr1` | Different | The same flipped callback. `undefined` on an empty list |
+| `foldr`, `reduceRight` | `foldr` | Fixed | `op(x, acc, i, xs)`, so `reduceRight` differs from the native one |
+| `foldr1` | `foldr1` | Different | `undefined` on an empty list, where Haskell raises. Callback order matches |
 | `concat` | `concat` | Fixed | |
 | `concatMap` | `concatMap` | Match | From #141. `fn` must return a list |
 | `and`, `or`, `any`, `all` | `and`, `or`, `any`, `all` | Match | Truthiness, not `Bool` |
@@ -116,9 +116,9 @@ method that's out of line with its `fjl` siblings is still worth raising.
 | `fjl` | Haskell | Status | Notes |
 | --- | --- | --- | --- |
 | `scanl`, `scanl1` | `scanl`, `scanl1` | Match | `last(scanl(f, z, xs)) === foldl(f, z, xs)` holds |
-| `scanr`, `scanr1` | `scanr`, `scanr1` | Fixed | `fn(acc, x, i, xs)`, like `foldr`, where Haskell's is `f x acc` |
+| `scanr`, `scanr1` | `scanr`, `scanr1` | Match | `fn(x, acc, i, xs)`, like `foldr` |
 | `mapAccumL` | `mapAccumL` | Match | |
-| `mapAccumR` | `mapAccumR` | Fixed | |
+| `mapAccumR` | `mapAccumR` | Fixed | `op(acc, x, i, xs)`. Haskell's is accumulator-first too, unlike its `foldr` |
 
 ### Generators
 All of these are single-use generators, not lists. See
@@ -159,7 +159,7 @@ All of these are single-use generators, not lists. See
 | `find` | `find` | Match | |
 | `filter` | `filter` | Fixed | |
 | `partition` | `partition` | Fixed | |
-| `at` | `(!?)`, `(!!)` | Different | `(i, xs)`, and negative indexes count from the end, like native `at`. Out of range gives `undefined` |
+| `at` | `(!?)`, `(!!)` | Different | `(xs, i)`, in the same order as the operators. Negative indexes count from the end, like native `at`. Out of range gives `undefined` |
 | `elemIndex` | `elemIndex` | Fixed | `(x, xs)`. `undefined` when nothing matches |
 | `indexOf` | `elemIndex` | Different | `(x, xs)`, and `-1` when nothing matches, like native |
 | `elemIndices` | `elemIndices` | Match | `(x, xs)` |
@@ -191,8 +191,8 @@ All of these are single-use generators, not lists. See
 | `nub` | `nub` | Fixed | |
 | `nubBy` | `nubBy` | Fixed | |
 | `remove` | `delete` | Match | Different name, because `delete` is reserved |
-| `removeBy` | `deleteBy` | Match | |
-| `removeFirstsBy` | `deleteFirstsBy` | Match | |
+| `removeBy`, `deleteBy` | `deleteBy` | Match | |
+| `removeFirstsBy`, `deleteFirstsBy` | `deleteFirstsBy` | Match | |
 | `difference` | `(\\)` | Fixed | |
 | `union` | `union` | Fixed | |
 | `unionBy` | `unionBy` | Fixed | |
@@ -211,7 +211,7 @@ All of these are single-use generators, not lists. See
 ### `Prelude` functions
 | `fjl` | Haskell | Status | Notes |
 | --- | --- | --- | --- |
-| `isEven`, `isOdd` | `even`, `odd` | Match | Different names. Includes negative and large numbers |
+| `isEven` or `even`, `isOdd` or `odd` | `even`, `odd` | Match | Includes negative and large numbers |
 | `until` | `until` | Match | |
 | `flip` | `flip` | Match | |
 | `id` | `id` | Match | |
@@ -247,8 +247,7 @@ Supporting generators in those methods is tracked in #155.
 ## Decisions
 Made by the project owner on 2026-11-04.
 
-1. **`scanr`, `scanr1`:** moved to `fn(acc, x, i, xs)`. The law
-   `head(scanr(f, z, xs)) === foldr(f, z, xs)` now holds in `fjl`'s own order.
+1. **`scanr`, `scanr1`:** moved to `fn(acc, x, i, xs)`. Superseded by decision 7.
 2. **Value searches:** `elem`, `notElem`, `elemIndex`, `elemIndices`, `includes`, `indexOf`
    and `lastIndexOf` all take `(x, xs)`, even where the native method is called on the list.
    This refines the [rule for comparing](#rule-for-comparing).
@@ -259,6 +258,16 @@ Made by the project owner on 2026-11-04.
 5. **"Set" methods:** match Haskell, including strings giving strings.
    `complement` has no counterpart, and keeps its results.
 6. **`nubBy`:** keeps `pred(kept, item)`.
+
+Added on 2026-12-18:
+
+7. **Parameter order:** matches Haskell everywhere, not only in some methods. Checked against
+   the signatures and source of `Data.List`, this changed the right-hand folds and scans, and `at`.
+   The law `head(scanr(f, z, xs)) === foldr(f, z, xs)` holds. `at` moved from
+   `(i, xs)` to `(xs, i)`, like `xs !! i`. `foldl`, `reduce` and `reduceUntil` already matched.
+8. **Haskell names:** each method whose counterpart has a different name also gets the Haskell
+   one: `even`, `odd`, `unsnoc`, `deleteBy`, `deleteFirstsBy`. `delete`, `break` and `null`
+   are reserved words, so `remove`, `breakOnList` and `isEmpty` have no alias.
 
 ## Follow-ups
 - **#154:** done. Strings give strings in the list methods above, apart from `map`, which always

@@ -83,15 +83,17 @@ export const
         slice(start, end, xs),
 
   /**
-   * Gets item at index;  Same as` [].at()` (allows
+   * Gets item at index;  Same as `[].at()` (allows
    *  negative/right-to-left indexing (see mdn `(Array|String).at` method).
+   *
+   * @note Takes the list first, as with Haskell's `xs !! i` and `xs !? i`.
    */
-  at = <T = any>(i: number, xs: string | T[]) => xs.at(i),
+  at = <T = any>(xs: string | T[], i: number) => xs.at(i),
 
   /**
    * Curried version of `at`.
    */
-  $at = <T = any>(i: number) => (xs: string | T[]) => xs.at(i)
+  $at = <T = any>(xs: string | T[]) => (i: number) => xs.at(i)
 
 ;
 

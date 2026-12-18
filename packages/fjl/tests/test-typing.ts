@@ -3,7 +3,7 @@
  * so each assignment and `@ts-expect-error` below is the assertion;  Pins the #32 typing rule.
  */
 import {
-  append, errorIfNotType, filter, find, foldl, head, includes, map, sortBy, tail, take, uncons
+  append, errorIfNotType, filter, find, foldl, foldr, head, includes, map, sortBy, tail, take, uncons
 } from '../src';
 import {instanceOf} from '../src/_platform/object';
 
@@ -33,6 +33,13 @@ describe('exported signatures', () => {
     expect(instanceOf([], Array)).toEqual(true);
     // @ts-expect-error - Not `new`-able.
     expect(() => instanceOf([], 'Array')).toThrow(TypeError);
+  });
+
+  test('`foldr` gives its operation the item first, and the accumulator second', () => {
+    const joined: string = foldr((x: number, acc: string) => x + acc, '', [1, 2]);
+    // @ts-expect-error - the accumulator is a string, and the items are numbers
+    foldr((acc: string, x: number) => acc + x, '', [1, 2]);
+    expect(joined).toEqual('12');
   });
 
   test('`foldl` returns the type of the accumulator', () => {

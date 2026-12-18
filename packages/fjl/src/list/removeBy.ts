@@ -25,3 +25,13 @@ export const
   $removeBy = <T>(pred: BinaryPred<T>) =>
     (x: T) =>
       (list: string | T[]): string | T[] => removeBy(pred, x, list);
+
+/**
+ * Alias of `removeBy`, under its Haskell name.
+ */
+export const deleteBy = removeBy;
+
+/**
+ * Alias of `$removeBy`, under its Haskell name.
+ */
+export const $deleteBy = $removeBy;
