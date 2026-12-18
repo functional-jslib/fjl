@@ -1,6 +1,6 @@
 # Haskell parity findings (#152)
 
-> **Status: fixes applied, not yet merged, 2026-11-04.** See [Decisions](#decisions) and
+> **Status: fixes applied in PR #156, 2026-11-04.** See [Decisions](#decisions) and
 > [Follow-ups](#follow-ups).
 
 Compares each exported `fjl` method that has a Haskell counterpart against
@@ -39,12 +39,12 @@ method that's out of line with its `fjl` siblings is still worth raising.
 | Status | Meaning |
 | --- | --- |
 | **Match** | Behaves as documented, apart from notation such as tuples being arrays |
-| **Fixed** | Changed for #152, not yet merged |
+| **Fixed** | Changed for #152 |
 | **Different** | Deliberate difference, to be kept and documented |
 
 `Maybe` results map to a value or `undefined`, and that isn't listed as a difference.
 
-## Fixed, not yet merged
+## Fixed
 | Method | Before | After |
 | --- | --- | --- |
 | `repeat` | Yielded one growing, shared array | Yields items: `take(3, repeat(17))` gives `[17, 17, 17]` |
@@ -133,7 +133,7 @@ All of these are single-use generators, not lists. See
 ### Sublists
 | `fjl` | Haskell | Status | Notes |
 | --- | --- | --- | --- |
-| `take`, `drop` | `take`, `drop` | Different | Results match for arrays, including negative counts. A string input gives an array. `take` was also [fixed](#fixed-not-yet-merged) |
+| `take`, `drop` | `take`, `drop` | Different | Results match for arrays, including negative counts. A string input gives an array. `take` was also [fixed](#fixed) |
 | `splitAt` | `splitAt` | Fixed | |
 | `takeWhile`, `dropWhile` | `takeWhile`, `dropWhile` | Different | A string input gives an array |
 | `dropWhileEnd` | `dropWhileEnd` | Match | Includes strings |
@@ -272,4 +272,4 @@ Made by the project owner on 2026-11-04.
   and `take`.
 - [x] Add tests for the fixes, checking the documented law where there is one.
 - [x] Open tickets for the [follow-ups](#follow-ups).
-- [ ] Open the PR.
+- [x] Open the PR (#156).

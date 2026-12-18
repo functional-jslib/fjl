@@ -18,7 +18,7 @@ export const
  * Yields `x`, `n` times, then completes.
  *
  * ```javascript
- * [...replicateIter(3, 'a'); // ['a', 'a', 'a']
+ * [...replicateIter(3, 'a')]; // ['a', 'a', 'a']
  * ```
  *
  * @note `n` of `Infinity` gives `repeat(x)`;  `n` of `0` (or less) yields nothing.

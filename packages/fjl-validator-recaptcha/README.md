@@ -196,7 +196,7 @@ fetch('/validate-recaptcha', {
 
 ## Pre-Requisites/Caveats
 
-- node v20+
+- node v22+
 
 ## Docs
 **JSDocs format:**  
