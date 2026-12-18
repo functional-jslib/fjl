@@ -2,6 +2,7 @@ import {map} from "./map";
 import {sortBy} from "./sortBy";
 import {genericAscOrdering} from "./utils";
 import {Unary} from "../types";
+import {fromItems, ListOf} from "./utils/items";
 
 export const
 
@@ -13,7 +14,7 @@ export const
    * Schwartzian transform.
    *
    * Elements are arranged from lowest to highest, keeping duplicates
-   * in the order they appeared in the input.
+   * in the order they appeared in the input.  Gives a string for strings, walked by code point.
    *
    * Ex:
    * ```
@@ -23,10 +24,10 @@ export const
    * ) // true
    * ```
    */
-  sortOn = <T = any, K = any>(valueFn: Unary<T, K>, xs: T[]): T[] =>
+  sortOn = <TS extends string | any[], K = any>(valueFn: Unary<TS[number], K>, xs: TS): ListOf<TS> =>
 
     // Un-decorate
-    map(decorated => decorated[1],
+    fromItems(xs, map(decorated => decorated[1],
 
       // Decorate and sort
       sortBy(
@@ -34,13 +35,13 @@ export const
         ([a0], [b0]) => genericAscOrdering(a0, b0),
 
         // Decorate
-        map((item: T) => [valueFn(item), item] as [K, T], xs)
+        map((item: TS[number]) => [valueFn(item), item] as [K, TS[number]], xs as any[])
       )
-    );
+    ));
 
 export type SortOn = typeof sortOn;
 export type SortOnParams = Parameters<SortOn>;
 
 export const $sortOn = <T = any, K = any>(valueFn: Unary<T, K>) =>
-  (xs: T[]): T[] =>
+  <TS extends string | T[]>(xs: TS): ListOf<TS> =>
     sortOn(valueFn, xs);

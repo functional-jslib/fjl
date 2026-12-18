@@ -1,4 +1,4 @@
-import {splitAt} from "./splitAt";
+import {splitAtIndex} from "./utils/splitAtIndex";
 import {OrderingFunc} from "./utils";
 import {append} from "./append";
 import {of} from "../object";
@@ -16,7 +16,7 @@ export const insertBy = <T, TS extends string | T[]>(
 
     for (let ind = 0; ind < limit; ind += 1) {
       if (orderingFn(x, xs[ind] as T) <= 0) {
-        const parts = splitAt(ind, xs);
+        const parts = splitAtIndex(ind, xs);
         return append(parts[0], of(xs, x), parts[1]);
       }
     }

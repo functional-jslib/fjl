@@ -3,7 +3,7 @@
  * so each assignment and `@ts-expect-error` below is the assertion;  Pins the #32 typing rule.
  */
 import {
-  append, errorIfNotType, find, foldl, head, includes, map, sortBy, tail, take, uncons
+  append, errorIfNotType, filter, find, foldl, head, includes, map, sortBy, tail, take, uncons
 } from '../src';
 import {instanceOf} from '../src/_platform/object';
 
@@ -65,5 +65,17 @@ describe('exported signatures', () => {
     // @ts-expect-error - Elements are numbers.
     const notTaken: string[] = take(1, [1, 2]);
     expect([taken, rest, h, t, sorted, notTaken]).toEqual([[1], [2], 1, [2], [1, 2], [1]]);
+  });
+
+  test('String inputs give strings, except for `map`', () => {
+    const taken: string = take(1, 'ab'),
+      filtered: string = filter(x => x === 'a', 'ab'),
+      sorted: string = sortBy((a, b) => a < b ? 1 : -1, 'ab'),
+      codes: number[] = map(x => x.charCodeAt(0), 'ab'),
+      fromSet: number[] = take(1, new Set([1, 2]));
+    // @ts-expect-error - Strings don't give arrays.
+    const notTaken: string[] = take(1, 'ab');
+    expect([taken, filtered, sorted, codes, fromSet, notTaken])
+      .toEqual(['a', 'a', 'ba', [97, 98], [1], 'a']);
   });
 });

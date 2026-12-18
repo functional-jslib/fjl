@@ -1,7 +1,7 @@
 import {negateF3} from "../function/negate";
 import {findIndex} from "./findIndex";
 import {of} from "../object/of";
-import {splitAt} from "./splitAt";
+import {splitAtIndex} from "./utils/splitAtIndex";
 import {sliceFrom} from "./utils/sliceFrom";
 import {TernaryPred} from "../types";
 
@@ -16,7 +16,7 @@ export const
     const splitPoint = findIndex(negateF3(pred), xs);
     return splitPoint === -1 ?
       [sliceFrom(0, xs), of(xs)] :
-      splitAt(splitPoint, xs);
+      splitAtIndex(splitPoint, xs);
   },
 
   $span = <TS extends string | any[]>(pred: TernaryPred<TS[number], number, TS>) =>

@@ -1,5 +1,5 @@
 import {findIndex} from "./findIndex";
-import {splitAt} from "./splitAt";
+import {splitAtIndex} from "./utils/splitAtIndex";
 import {TernaryPred} from "../types";
 
 export const
@@ -27,7 +27,7 @@ export const
     const splitPoint = findIndex(pred as TernaryPred, xs);
     return splitPoint === -1 ?
       [xs.slice(0) as TS, xs.slice(0, 0) as TS] :
-      splitAt(splitPoint, xs);
+      splitAtIndex(splitPoint, xs);
   },
 
   $breakOnList = <T, TS extends string | T[]>(

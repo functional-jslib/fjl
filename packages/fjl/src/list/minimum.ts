@@ -1,6 +1,7 @@
 import {head} from "./head";
 import {sortBy} from "./sortBy";
 import {genericAscOrdering} from "./utils";
+import {toItems} from "./utils/items";
 
 export const
     /**
@@ -8,4 +9,4 @@ export const
      *
      * @note Returns `undefined` for an empty list, where Haskell's raises an error.
      */
-    minimum = <T>(list: T[]): T => head(sortBy(genericAscOrdering, list));
+    minimum = <T>(list: T[]): T => head(sortBy(genericAscOrdering, toItems(list)));
