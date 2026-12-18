@@ -1,15 +1,18 @@
+import {fromItems, ItemOf, ItemsOf} from "./utils/items";
+
 export const
 
   /**
-   * Drops `n` items from start of iterable and returns an array containing the non-dropped items.
+   * Drops `n` items from start of iterable and returns the non-dropped items: as a string for
+   * strings, walked by code point, and as an array for any other iterable.
    */
-  drop = <T = any>(n: number, xs: Iterable<T>): T[] => {
-    const out = [] as T[];
+  drop = <TS extends Iterable<any>>(n: number, xs: TS): ItemsOf<TS> => {
+    const out = [] as ItemOf<TS>[];
     for (const x of xs) {
       if (n-- > 0) continue;
-      out.push(x as T);
+      out.push(x);
     }
-    return out;
+    return fromItems(xs as any, out) as ItemsOf<TS>;
   },
 
   /**
@@ -17,7 +20,7 @@ export const
    *
    * @curried
    */
-  $drop = <T = any>(n: number) =>
-    (xs: Iterable<T>): T[] => drop(n, xs)
+  $drop = (n: number) =>
+    <TS extends Iterable<any>>(xs: TS): ItemsOf<TS> => drop(n, xs)
 
 ;

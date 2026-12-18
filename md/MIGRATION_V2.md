@@ -40,6 +40,8 @@ These changes don't throw or fail to compile. Calls keep working but give differ
 | `union` | `NaN` no longer equals itself, as with `===`. |
 | `difference` | Removes one occurrence per item: `difference([1, 1, 2], [1])` gives `[1, 2]`. `complement` still removes every occurrence. |
 | `nub`, `nubBy`, `union`, `unionBy`, `intersect`, `intersectBy`, `difference` | Give back a string for strings: `nub('hello')` gives `'helo'`. These used to give an array or throw. |
+| `take`, `drop`, `takeWhile`, `dropWhile`, `intersperse`, `partition` | Give strings for strings, not arrays: `take(2, 'abc')` gives `'ab'`. Other iterables still give arrays. |
+| `splitAt` | Splits strings by code point, not UTF-16 unit, so a surrogate pair stays whole. Use `slice` for UTF-16 positions. |
 
 ## Bugs fixed
 
@@ -58,6 +60,7 @@ These calls threw or returned something unusable before, so no migration should 
 - `replicate` threw on a negative count, and now gives `[]`.
 - `concat([])` returned `undefined`, and now gives `[]`.
 - `remove`, `removeBy` and `removeFirstsBy` couldn't match a surrogate pair in a string.
+- `filter`, `sort`, `sortBy`, `sortOn` and `reverse` threw on strings, and now give a string. `map` threw too, and now gives an array.
 - `fjl-validator`'s `defaultValueObscurer` returned `"*,*,*,**,*,*,**,*,*,*"` for `'abc'`, and now gives `"***"`.
 
 `copy` now returns `WeakMap` and `WeakSet` values as is, because their contents can't be enumerated. It used to return an empty copy.
@@ -98,7 +101,7 @@ Many signatures that used `any` are now generic, including `foldl`, `foldr`, `ma
 - Code that relied on an `any` result, such as `const s: string = find(x => x > 1, [1, 2])`.
 - Mismatched arguments, such as `includes('a', [1, 2])`.
 - A non-string `messageSuffix` on the `errorIfNotType*` methods.
-- Explicit type arguments on `map`, `span`, `insert`, `intersperse`, `uncons` and `unconsr`, whose generic parameters changed.
+- Explicit type arguments on `map`, `span`, `insert`, `intersperse`, `uncons`, `unconsr`, `take`, `drop`, `takeWhile`, `dropWhile`, `filter`, `sort`, `sortBy`, `sortOn`, `reverse` and `partition`, whose generic parameters changed.
 
 ## Added
 

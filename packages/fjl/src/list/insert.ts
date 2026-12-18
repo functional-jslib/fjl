@@ -1,5 +1,5 @@
 import {findIndex} from "./findIndex";
-import {splitAt} from "./splitAt";
+import {splitAtIndex} from "./utils/splitAtIndex";
 
 /**
  * The insert function takes an element and a list and inserts the element
@@ -11,7 +11,7 @@ import {splitAt} from "./splitAt";
 export const insert = <T = any>(x: T, xs: T[]): T[] => {
     const foundIndex = findIndex(item => x <= item, xs);
     if (foundIndex === -1) return xs.concat([x]);
-    const [a, b] = splitAt(foundIndex, xs)
+    const [a, b] = splitAtIndex(foundIndex, xs)
     return a.concat([x], b);
   },
 

@@ -8,6 +8,17 @@
  */
 export type ListOf<TS> = TS extends string ? string : TS;
 
+/**
+ * The item type of an iterable.
+ */
+export type ItemOf<TS> = TS extends Iterable<infer T> ? T : never;
+
+/**
+ * The list type an iterable-consuming method gives back: `string` for strings, and an array of
+ * the items for any other iterable (`any` stays `any`).
+ */
+export type ItemsOf<TS> = 0 extends (1 & TS) ? any : TS extends string ? string : ItemOf<TS>[];
+
 export const
 
   /**

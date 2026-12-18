@@ -1,22 +1,24 @@
 import {TernaryPred} from "../types";
+import {fromItems, ItemOf, ItemsOf} from "./utils/items";
 
 export const
 
   /**
-   * Returns items upto point where predicate doesn't hold.
+   * Returns items upto point where predicate doesn't hold: as a string for strings, walked
+   * by code point, and as an array for any other iterable.
    */
-  takeWhile = <T>(pred: TernaryPred<T, number, Iterable<T>>, xs: Iterable<T>): T[] => {
+  takeWhile = <TS extends Iterable<any>>(pred: TernaryPred<ItemOf<TS>, number, TS>, xs: TS): ItemsOf<TS> => {
     let i = 0;
-    const out: T[] = [];
+    const out: ItemOf<TS>[] = [];
     for (const x of xs) {
       if (!pred(x, i, xs)) break;
       out.push(x);
       i += 1;
     }
-    return out;
+    return fromItems(xs as any, out) as ItemsOf<TS>;
   },
 
-  $takeWhile = <T>(pred: TernaryPred<T, number, Iterable<T>>) =>
-    (xs: Iterable<T>): T[] => takeWhile(pred, xs)
+  $takeWhile = <T>(pred: TernaryPred<T, number, any>) =>
+    <TS extends Iterable<T>>(xs: TS): ItemsOf<TS> => takeWhile(pred, xs)
 
 ;

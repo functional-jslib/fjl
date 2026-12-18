@@ -70,6 +70,9 @@ method that's out of line with its `fjl` siblings is still worth raising.
 | `difference` | Removed every occurrence, and was arrays only | Removes one per item, so `(xs ++ ys) \\ xs == ys` holds, and gives a string for strings |
 | `nub`, `intersect`, `intersectBy` | A string input gave an array | Gives a string |
 | `remove`, `removeBy`, `removeFirstsBy` | Worked on UTF-16 units in strings | Work on code points |
+| `take`, `drop`, `takeWhile`, `dropWhile`, `intersperse`, `partition` (#154) | A string input gave arrays | Gives strings, walked by code point |
+| `filter`, `sort`, `sortBy`, `sortOn`, `reverse` (#154) | Threw on strings | Give a string, walked by code point |
+| `splitAt` (#154) | Split strings by UTF-16 unit | Splits by code point, so the `take` and `drop` law holds for strings too |
 
 ## Inventory
 
@@ -87,9 +90,9 @@ method that's out of line with its `fjl` siblings is still worth raising.
 ### Transformations
 | `fjl` | Haskell | Status | Notes |
 | --- | --- | --- | --- |
-| `map` | `map` | Different | Arrays only. Also passes `i, xs` to the callback |
-| `reverse` | `reverse` | Different | Arrays only: throws on strings |
-| `intersperse` | `intersperse` | Different | A string input gives an array |
+| `map` | `map` | Different | Always gives an array for a string, because the callback can return something that isn't a character. Also passes `i, xs` to the callback |
+| `reverse` | `reverse` | Fixed | |
+| `intersperse` | `intersperse` | Fixed | |
 | `intercalate` | `intercalate` | Fixed | |
 | `transpose` | `transpose` | Match | |
 | `subsequences` | `subsequences` | Match | Order matches, including strings |
@@ -133,9 +136,9 @@ All of these are single-use generators, not lists. See
 ### Sublists
 | `fjl` | Haskell | Status | Notes |
 | --- | --- | --- | --- |
-| `take`, `drop` | `take`, `drop` | Different | Results match for arrays, including negative counts. A string input gives an array. `take` was also [fixed](#fixed) |
+| `take`, `drop` | `take`, `drop` | Fixed | Includes negative counts |
 | `splitAt` | `splitAt` | Fixed | |
-| `takeWhile`, `dropWhile` | `takeWhile`, `dropWhile` | Different | A string input gives an array |
+| `takeWhile`, `dropWhile` | `takeWhile`, `dropWhile` | Fixed | |
 | `dropWhileEnd` | `dropWhileEnd` | Match | Includes strings |
 | `span` | `span` | Match | |
 | `breakOnList` | `break` | Match | Different name, because `break` is reserved |
@@ -154,8 +157,8 @@ All of these are single-use generators, not lists. See
 | `notElem` | `notElem` | Fixed | `(x, xs)` |
 | `lookup` | `lookup` | Different | Takes a key and an object, not an association list |
 | `find` | `find` | Match | |
-| `filter` | `filter` | Different | Arrays only: throws on strings |
-| `partition` | `partition` | Different | A string input gives arrays |
+| `filter` | `filter` | Fixed | |
+| `partition` | `partition` | Fixed | |
 | `at` | `(!?)`, `(!!)` | Different | `(i, xs)`, and negative indexes count from the end, like native `at`. Out of range gives `undefined` |
 | `elemIndex` | `elemIndex` | Fixed | `(x, xs)`. `undefined` when nothing matches |
 | `indexOf` | `elemIndex` | Different | `(x, xs)`, and `-1` when nothing matches, like native |
@@ -199,9 +202,9 @@ All of these are single-use generators, not lists. See
 ### Ordered lists
 | `fjl` | Haskell | Status | Notes |
 | --- | --- | --- | --- |
-| `sort` | `sort` | Different | Arrays only: throws on strings. Stable |
-| `sortBy` | `sortBy` | Match | Takes a number-returning comparator, not `Ordering` |
-| `sortOn` | `sortOn` | Match | Stable |
+| `sort` | `sort` | Fixed | Stable |
+| `sortBy` | `sortBy` | Fixed | Takes a number-returning comparator, not `Ordering` |
+| `sortOn` | `sortOn` | Fixed | Stable |
 | `insert` | `insert` | Match | Includes strings |
 | `insertBy` | `insertBy` | Match | Includes strings |
 
@@ -258,9 +261,8 @@ Made by the project owner on 2026-11-04.
 6. **`nubBy`:** keeps `pred(kept, item)`.
 
 ## Follow-ups
-- **#154:** under decision 3, some methods don't return the list when nothing changes for
-  a string input. `take`, `drop`, `takeWhile`, `dropWhile` and `intersperse` give an array,
-  and `filter`, `map`, `sort`, `sortBy`, `sortOn` and `reverse` throw. Arrays are fine.
+- **#154:** done. Strings give strings in the list methods above, apart from `map`, which always
+  gives an array.
 - **#155:** accept generators wherever Haskell permits an infinite list. See
   [Limits of generators](#limits-of-generators).
 

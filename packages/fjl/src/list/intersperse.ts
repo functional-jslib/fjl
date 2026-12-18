@@ -1,10 +1,22 @@
+import {toItems} from "./utils/items";
+
+/**
+ * A string `between` in a string gives a string.
+ */
+type Intersperse = {
+  (between: string, xs: string): string;
+  <T = any, B = T>(between: B, xs: T[]): (T | B)[];
+};
+
 export const
 
   /**
    * Takes an element and a list and `intersperses' that element between the
-   *  elements of the list.
+   *  elements of the list.  Gives a string for strings, walked by code point.
    */
-  intersperse = <T = any, B = T>(between: B, xs: T[]): (T | B)[] => {
+  intersperse = (<T = any, B = T>(between: B, xs: string | T[]): string | (T | B)[] => {
+    if (typeof xs === 'string') return toItems(xs).join(between as string);
+
     const limit = xs.length,
       out: (T | B)[] = [],
       lastInd = limit - 1;
@@ -13,12 +25,13 @@ export const
       else out.push(xs[i], between);
     }
     return out;
-  },
+  }) as Intersperse,
 
   /**
    * Curried version of `intersperse`.
    */
-  $intersperse = <T = any, B = T>(between: B) =>
-    (xs: T[]): (T | B)[] => intersperse(between, xs)
+  $intersperse = <B = any>(between: B) =>
+    <TS extends string | any[]>(xs: TS): TS extends string ? string : (TS[number] | B)[] =>
+      intersperse(between as any, xs as any) as any
 
 ;
