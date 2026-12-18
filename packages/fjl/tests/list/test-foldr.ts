@@ -10,22 +10,22 @@ describe('#foldr', () => {
       getAppendage = ind => parseInt(ind, 10) !== vowelsStringIndCount ? '|' : '',
       expectedTransform = reverse(vowelsArray.map((x, ind) => x + getAppendage(ind))) as string[];
     expectEqual(
-      foldr((agg, item, ind) => {
+      foldr((item, agg, ind) => {
         agg += item + getAppendage(ind);
         return agg;
       }, '', vowelsString),
       expectedTransform.join('')
     );
     expectEqual(
-      foldr((agg, item: number) => agg + item, 0, [1, 2, 3, 4, 5]),
+      foldr((item: number, agg) => agg + item, 0, [1, 2, 3, 4, 5]),
       15
     );
     expectEqual(
-      foldr((agg, item: number) => agg * item, 1, [1, 2, 3, 4, 5]),
+      foldr((item: number, agg) => agg * item, 1, [1, 2, 3, 4, 5]),
       120
     );
     expectEqual(
-      foldr((agg, item, ind) => {
+      foldr((item, agg, ind) => {
         agg.push(item + getAppendage(ind));
         return agg;
       }, [], vowelsArray),
@@ -33,11 +33,24 @@ describe('#foldr', () => {
     );
   });
   it('should return the zero value when an empty list is passed in', () => {
-    expectEqual(foldr((agg, item) => agg + item, 'a', ''), 'a');
-    expectEqual(foldr((agg: string, item) => agg + item, '', ''), '');
+    expectEqual(foldr((item, agg) => agg + item, 'a', ''), 'a');
+    expectEqual(foldr((item, agg: string) => agg + item, '', ''), '');
   });
   it('should throw an error when `null` or `undefined` are passed in as the list', () => {
-    expectError(() => foldr((agg, item) => agg + item, 'a', null));
-    expectError(() => foldr((agg, item) => agg + item, 'a', undefined));
+    expectError(() => foldr((item, agg) => agg + item, 'a', null));
+    expectError(() => foldr((item, agg) => agg + item, 'a', undefined));
+  });
+
+  it('should call `op` as `op(x, acc, i, xs)`, as with Haskell\'s `foldr`', () => {
+    const calls: unknown[][] = [];
+    foldr((x: number, acc: string, i, xs) => {
+      calls.push([x, acc, i, xs]);
+      return acc + x;
+    }, 'z', [1, 2]);
+    expectEqual(calls, [[2, 'z', 1, [1, 2]], [1, 'z2', 0, [1, 2]]]);
+    // 1 - (2 - (3 - 0))
+    expectEqual(foldr((x: number, acc: number) => x - acc, 0, [1, 2, 3]), 2);
+    // `foldr (:) []` rebuilds the list
+    expectEqual(foldr((x: number, acc: number[]) => [x, ...acc], [], [1, 2, 3]), [1, 2, 3]);
   });
 });

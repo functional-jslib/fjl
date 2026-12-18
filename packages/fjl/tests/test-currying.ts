@@ -140,7 +140,7 @@ const
     $instanceOf: {cases: [{args: fixed([], Array)}, {args: fixed('', String)}]},
 
     // _platform.slice
-    $at: {cases: [{args: fixed(1, nums)}, {args: fixed(-1, nums)}]},
+    $at: {cases: [{args: fixed(nums, 1)}, {args: fixed(nums, -1)}]},
     $includes: {cases: [{args: fixed(3, nums)}]},
     $indexOf: {cases: [{args: fixed(3, nums)}]},
     $lastIndexOf: {cases: [{args: fixed(1, [1, 2, 1])}]},
@@ -282,6 +282,8 @@ const
     $reduceUntil: {cases: [{args: fixed((x: number) => x > 3, add, 0, nums)}]},
     $reduceUntilRight: {cases: [{args: fixed((x: number) => x < 3, add, 0, nums)}]},
     $remove: {cases: [{args: fixed(3, nums)}]},
+    $deleteBy: {cases: [{args: fixed(eq, 3, nums)}]},
+    $deleteFirstsBy: {cases: [{args: fixed(eq, nums, [2, 4])}]},
     $removeBy: {cases: [{args: fixed(eq, 3, nums)}]},
     $removeFirstsBy: {cases: [{args: fixed(eq, nums, [2, 4])}]},
     $replicate: {cases: [{args: fixed(3, 'a')}]},
@@ -436,7 +438,7 @@ describe('curried methods (`$`-prefixed exports)', () => {
 
     it('found the expected number of curried methods', () => {
       // Sanity check - update when curried methods are added/removed
-      expect(dollarNames.length).toBeGreaterThanOrEqual(108);
+      expect(dollarNames.length).toBeGreaterThanOrEqual(110);
     });
   });
 

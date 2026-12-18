@@ -14,6 +14,7 @@ These changes don't throw or fail to compile. Calls keep working but give differ
 | `concatMap`, `$concatMap` | Flattens by one level: `concatMap(x => [x, x], [1, 2])` gives `[1, 1, 2, 2]`. `fn` must return a list, and throws otherwise. |
 | `isSubsequenceOf` | Respects order: `isSubsequenceOf('bad', 'abcdef')` is now `false`. |
 | `breakOnList` | Returns `[prefix, remainder]`, and splits on the first item that satisfies the predicate. |
+| `at`, `$at` | Take the list first, like Haskell's `xs !! i`: `at(xs, 0)`, and `$at(xs)(0)`. Calls in the old order throw. |
 | `scanl`, `scanr` | Include the seed: `scanl(add, 0, [1, 2])` gives `[0, 1, 3]`, and `scanr(add, 0, [1, 2])` gives `[3, 2, 0]`. An empty list gives `[seed]`. |
 | `scanl1`, `scanr1` | For `[1, 2, 3]` and `add`, these give `[1, 3, 6]` and `[6, 5, 3]`. |
 | `all`, `and`, `not` | Return `true` for an empty list. `any` and `or` still return `false`. |
@@ -24,7 +25,7 @@ These changes don't throw or fail to compile. Calls keep working but give differ
 | `subsequences` | Keeps string items in order: `'ab'`, not `'ba'`. |
 | `zipWithN` | Applies its operation when given a single list. |
 | `elem`, `notElem`, `elemIndex`, `includes`, `indexOf`, `lastIndexOf`, and their `$` forms | Take the value first, like `elemIndices`: `includes(3, xs)`. Calls in the old order usually just return `false`, `-1` or `undefined`, or throw when the value isn't a list. |
-| `scanr`, `scanr1` | Call `fn(acc, x, i, xs)`, like `foldr`, not `fn(x, acc, i, xs)`. |
+| `foldr`, `foldr1`, `reduceRight`, `reduceUntilRight`, and their `$` forms | Call `op(x, acc, i, xs)`, as Haskell's `foldr` does, not `op(acc, x, i, xs)`. `foldl`, `reduce` and `reduceUntil` still call `op(acc, x, i, xs)`. `reduceRight` now differs from the native `[].reduceRight`. Only matters where swapping the arguments changes the result, so `add` isn't affected. |
 | `repeat`, `cycle`, `iterate`, `replicateIter`, `unfoldrIter` | Yield items, not growing lists: `take(3, repeat(17))` gives `[17, 17, 17]`. |
 | `cycle` | Throws on first pull for an empty list. Walks strings by code point. |
 | `take` | Pulls exactly `n` items, not `n + 1`. `take(0, null)` gives `[]`. |
@@ -104,6 +105,8 @@ Many signatures that used `any` are now generic, including `foldl`, `foldr`, `ma
 - Explicit type arguments on `map`, `span`, `insert`, `intersperse`, `uncons`, `unconsr`, `take`, `drop`, `takeWhile`, `dropWhile`, `filter`, `sort`, `sortBy`, `sortOn`, `reverse` and `partition`, whose generic parameters changed.
 
 ## Added
+
+Haskell names for existing methods: `even` (`isEven`), `odd` (`isOdd`), `unsnoc` (`unconsr`), `deleteBy` (`removeBy`), `deleteFirstsBy` (`removeFirstsBy`), plus `$deleteBy` and `$deleteFirstsBy`. The original names stay.
 
 `charRange`, `findLastIndex`, `apply`, `numRange`, `replicateIter`, `unfoldrIter`, `zip4`, `instanceOfSome`, `isGeneratorFunction`, `isNullish`, `notNullish`, `normalizeStepOrThrow`, plus their `$` forms where they have one.
 

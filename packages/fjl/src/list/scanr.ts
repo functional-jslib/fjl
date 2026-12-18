@@ -1,4 +1,4 @@
-export type ScanrOp<A = any, B = any> = (acc: B, x: A, i?: number, xs?: A[]) => B;
+export type ScanrOp<A = any, B = any> = (x: A, acc: B, i?: number, xs?: A[]) => B;
 
 export const
 
@@ -7,7 +7,7 @@ export const
    * Note also `scanr`'s relationship to `foldr`:
    * `head(scanr(fn, z, xs)) === foldr(fn, z, xs)`.
    *
-   * `fn` is called as `fn(acc, x, i, xs)`, like `foldr` (Haskell's is `f x acc`).
+   * `fn` is called as `fn(x, acc, i, xs)`, like `foldr`, and as with Haskell's `scanr` (`f x acc`).
    */
   scanr = <A, B>(fn: ScanrOp<A, B>, zero: B, xs: A[]): B[] => {
     const limit = xs.length,
@@ -16,7 +16,7 @@ export const
       result = zero;
     out[limit] = zero;
     while (ind > -1) {
-      result = fn(result, xs[ind] as A, ind, xs);
+      result = fn(xs[ind] as A, result, ind, xs);
       out[ind] = result;
       ind--;
     }

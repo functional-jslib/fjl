@@ -16,3 +16,13 @@ export const
   $removeFirstsBy = <T>(pred: BinaryPred<T>) =>
     <TS extends string | T[]>(xs1: TS) =>
       (xs2: TS): ListOf<TS> => removeFirstsBy(pred, xs1, xs2);
+
+/**
+ * Alias of `removeFirstsBy`, under its Haskell name.
+ */
+export const deleteFirstsBy = removeFirstsBy;
+
+/**
+ * Alias of `$removeFirstsBy`, under its Haskell name.
+ */
+export const $deleteFirstsBy = $removeFirstsBy;

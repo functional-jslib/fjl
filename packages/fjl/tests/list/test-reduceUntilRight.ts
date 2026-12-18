@@ -7,7 +7,7 @@ describe('#reduceUntilRight', () => {
     const
 
       // Operation to perform
-      aggregateCharCode = (agg, item) => {
+      aggregateCharCode = (item, agg) => {
         agg.push((item + '').charCodeAt(0));
         return agg;
       },
@@ -30,11 +30,11 @@ describe('#reduceUntilRight', () => {
   it('should reduce list up until given predicate holds for all items in list', () => {
     const source = 'abc#!@#defg',
       predicate = x => !/^[a-z]$/.test(x),
-      operation = (agg, item) => agg + item,
+      operation = (item, agg) => agg + item,
       aggregand = '',
       result = reduceUntilRight(predicate, operation, aggregand, source),
       result2 = reduceUntilRight(predicate,
-        (agg, item) => {
+        (item, agg) => {
           agg.push(item);
           return agg;
         }, [], source.split(''))
@@ -45,11 +45,11 @@ describe('#reduceUntilRight', () => {
   it('should return `aggregand` when predicate holds for first item in list', () => {
     const source = 'abc#!@#defg',
       predicate = x => /^[a-z]$/.test(x),
-      operation = (agg, item) => agg + item,
+      operation = (item, agg) => agg + item,
       aggregand = '',
       result = reduceUntilRight(predicate, operation, aggregand, source),
       result2 = reduceUntilRight(predicate,
-        (agg, item) => {
+        (item, agg) => {
           agg.push(item);
           return agg;
         }, [], source.split(''))

@@ -6,4 +6,4 @@ import {Unary} from "../types";
  * the next function to the left.
  */
 export const compose = <T>(...functions: Unary<T>[]): Unary<T> =>
-  (arg0: T): T => reduceRight((value: T, fn: Unary<T>) => fn(value), arg0, functions);
+  (arg0: T): T => reduceRight((fn: Unary<T>, value: T) => fn(value), arg0, functions);

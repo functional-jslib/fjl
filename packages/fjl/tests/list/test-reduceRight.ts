@@ -5,7 +5,7 @@ describe('#reduceRight', () => {
   it('should reduce entire list when given predicate holds for all items in list', () => {
     // Example: Get map characters to char codes (effectively `map` operation).
     const
-      aggregateCharCode = (agg, item) => {
+      aggregateCharCode = (item, agg) => {
         agg.push((item + '').charCodeAt(0));
         return agg;
       },
@@ -23,12 +23,12 @@ describe('#reduceRight', () => {
   it('should be able to reduce any kind of list (string, or array, etc.)', () => {
     const source = 'abc#!@#defg',
       predicate = x => !/^[a-z]$/.test(x),
-      operation = (agg, item) => predicate(item) ? agg : agg + item,
+      operation = (item, agg) => predicate(item) ? agg : agg + item,
       aggregand = '',
       expectedArr = source.split('').filter(x => !predicate(x)).reverse(),
       expectedStr = expectedArr.join(''),
       result = reduceRight(operation, aggregand, source),
-      result2 = reduceRight((agg, item) => {
+      result2 = reduceRight((item, agg) => {
           if (predicate(item)) {
             return agg;
           }
@@ -42,7 +42,7 @@ describe('#reduceRight', () => {
     expect(result2).toEqual(expectedArr);
   });
   it('should return the `addend` (aggregand) if given list is empty', () => {
-    const op = (agg, item) => agg + item;
+    const op = (item, agg) => agg + item;
     [[], ''].forEach(list => {
       falsyList.forEach(x => {
         expect(reduceRight(op, x, list)).toEqual(x);
