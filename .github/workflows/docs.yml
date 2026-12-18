@@ -30,6 +30,8 @@ concurrency:
 
 jobs:
   build-docs:
+    # Releases for sibling package tags (e.g., `fjl-validator@*`) must not redeploy the docs.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'fjl@')
     runs-on: ubuntu-latest
     env:
       NODE_ENV: CI/CD

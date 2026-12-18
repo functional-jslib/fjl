@@ -108,6 +108,12 @@ To publish `fjl`:
    `next` dist-tag, since npm 11 refuses a prerelease with no `--tag`. All other
    versions go to `latest`.
 
+The workflow signs in to npm with
+[trusted publishing](https://docs.npmjs.com/trusted-publishers), so the repo holds no
+npm token. On npmjs.com, `fjl`'s settings must list this repo
+(`functional-jslib/fjl`) and the workflow filename (`publish.yml`) as its trusted
+publisher. Without that, the publish step fails.
+
 The workflow only runs for `fjl@*` tags, so a Release for a sibling package's tag
 does nothing. `fjl-validator` and `fjl-inputfilter` are not covered by it yet.
 Until it is extended, publish them by hand once the version commit is pushed:
@@ -143,4 +149,5 @@ hooks.
   and all belong to `fjl`. New tags are package-qualified.
 - Cross-package `peerDependencies` ranges (e.g. `fjl-inputfilter` requiring
   `fjl-validator: ^0.8.0`) are **not** updated automatically - check them by hand
-  when bumping a minor or major.
+  when bumping a minor or major. Raise a range only after the version it needs is on
+  npm: `pnpm i` can't resolve it otherwise.

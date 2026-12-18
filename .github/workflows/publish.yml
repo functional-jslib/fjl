@@ -1,11 +1,20 @@
 # Publishes `fjl` to npm when a GitHub Release is created for an `fjl@*` tag.
 # See md/RELEASING.md.
+#
+# Authenticates with npm trusted publishing (OIDC), so there's no npm token to store. npm only
+# accepts it from the repo and workflow filename registered in the package's settings on
+# npmjs.com, so renaming this file means updating them there too.
 
 name: Publish
 
 on:
   release:
     types: [created]
+
+# `id-token` lets npm exchange the workflow's OIDC identity for a short-lived credential.
+permissions:
+  contents: read
+  id-token: write
 
 jobs:
   build-test-publish-to-npm:
@@ -23,14 +32,20 @@ jobs:
           node-version: 24.x
           registry-url: https://registry.npmjs.org/
           cache: 'pnpm'
+      - name: Check that npm supports trusted publishing
+        run: |
+          required=11.5.1
+          actual="$(npm --version)"
+          if [ "$(printf '%s\n' "$required" "$actual" | sort -V | head -n1)" != "$required" ]; then
+            echo "::error::npm $actual is too old; trusted publishing needs $required or later"
+            exit 1
+          fi
       - run: pnpm i
       - run: pnpm build
       - run: pnpm test
       # npm 11 refuses to publish a prerelease without an explicit dist-tag.
       - name: Publish to npm
         working-directory: packages/fjl
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           version="$(node -p "require('./package.json').version")"
           case "$version" in
