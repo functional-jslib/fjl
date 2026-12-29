@@ -11,29 +11,9 @@ import {
   toValidationOptions,
   toValidationResult,
   Validator,
-  ValidatorOptions,
   ValidatorResult
 } from 'fjl-validator';
-
-export interface InputValidationResult<T = any> {
-  result: boolean;
-  name?: string;
-  messages?: string[];
-  value?: T;
-  rawValue?: T;
-  obscuredValue?: string;
-  filteredValue?: T;
-}
-
-export interface InputOptions<T = any> extends ValidatorOptions<T> {
-  name?: string;
-  required?: boolean;
-  breakOnFailure?: boolean;
-  valueObscured?: boolean;
-  valueObscurer?: Unary<T, string>;
-  filters?: Unary<T, any>[];
-  validators?: Unary<T, ValidatorResult>[];
-}
+import { InputOptions, InputValidationResult } from './types';
 
 export const
 

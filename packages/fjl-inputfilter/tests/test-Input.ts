@@ -5,8 +5,6 @@ import {curry, error, isArray, isBoolean, isEmpty, keys, repeat, subsequences, t
 import {notEmptyValidator, regexValidator, stringLengthValidator} from 'fjl-validator';
 import {
   Input,
-  InputOptions,
-  InputValidationResult,
   runFilters,
   runIOFilters,
   runIOValidators,
@@ -16,6 +14,7 @@ import {
   validateInput,
   validateIOInput
 } from '../src/input';
+import {InputOptions, InputValidationResult} from '../src/types';
 import {runHasPropTypes} from "./utils";
 import {hasOwnProperty} from "fjl";
 
