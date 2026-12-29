@@ -1,26 +1,6 @@
 import {assign, defineEnumProps, foldl, map, partition, error as defaultErrorHandler} from 'fjl';
-import {Input, InputOptions, InputValidationResult, toInput, validateInput, validateIOInput} from './input';
-
-export interface InputMap {
-  [index: string]: Input;
-}
-
-export interface InputOptionsMap {
-  [index: string]: InputOptions;
-}
-
-export interface ValuesMap {
-  [index: string]: any;
-}
-
-export interface InputFilterResult {
-  result: boolean;
-  validInputs?: { [index: string]: Input };
-  invalidInputs?: { [index: string]: Input };
-  validResults?: [string, InputValidationResult][];
-  invalidResults?: [string, InputValidationResult][];
-  messages?: { [index: string]: string[] };
-}
+import {Input, toInput, validateInput, validateIOInput} from './input';
+import {InputFilterResult, InputMap, InputOptionsMap, InputValidationResult, ValuesMap} from './types';
 
 export const
 

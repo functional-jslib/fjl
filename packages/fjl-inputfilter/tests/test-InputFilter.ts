@@ -2,12 +2,12 @@ import {error, keys} from 'fjl';
 import {runHasPropTypes, runHasPropTypesUnWrapped} from './utils';
 import {
   InputFilter,
-  InputOptionsMap,
   toInputFilterResult,
   toInputMap,
   validateInputFilter,
   validateIOInputFilter
 } from '../src/inputFilter';
+import {InputOptionsMap} from '../src/types';
 
 import {falsyCasesForInputFilter1, inputFilter1, truthyCasesForInputFilter1} from './fixtures/input-filter-1';
 import {Input} from "../src";
